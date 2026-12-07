@@ -60,7 +60,7 @@ function StackCard({
         )}
       </div>
       <div className="card-footer">
-        <div className="btn-group">
+        <div className="btn-group grow">
           <button
             className="btn btn-primary btn-sm"
             disabled={busy}
@@ -83,14 +83,14 @@ function StackCard({
           >
             <i className="fa-solid fa-stop" aria-hidden="true" /> Stop
           </button>
+          <button
+            className="btn btn-danger btn-sm row-end"
+            disabled={busy}
+            onClick={() => onRemove(stack.name)}
+          >
+            <i className="fa-solid fa-trash" aria-hidden="true" /> Remove
+          </button>
         </div>
-        <button
-          className="btn btn-danger btn-sm btn-block"
-          disabled={busy}
-          onClick={() => onRemove(stack.name)}
-        >
-          <i className="fa-solid fa-trash" aria-hidden="true" /> Remove stack
-        </button>
       </div>
     </div>
   );
