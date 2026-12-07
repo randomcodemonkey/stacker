@@ -1,0 +1,76 @@
+server:
+  port: ${STACKER_PORT:8090}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 30d
+      cookie:
+        name: STACKERSESSION
+        max-age: 30d
+        http-only: true
+        same-site: Strict
+        secure: ${SESSION_COOKIE_SECURE:false}
+
+spring:
+  application:
+    name: stacker
+  threads:
+    virtual:
+      enabled: true
+  task:
+    scheduling:
+      pool:
+        size: 4
+
+management:
+  server:
+    port: ${STACKER_MANAGEMENT_PORT:8091}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    enabled: false
+
+genus:
+  security:
+    # CSRF exempt: authenticated by session cookie (SameSite=Strict) or bearer token
+    api-paths:
+      - "/api/**"
+      - "/mcp"
+    public-resource-paths:
+      - "/"
+      - "/index.html"
+      - "/assets/**"
+      - "/favicon.svg"
+      - "/logo.svg"
+      - "/manifest.webmanifest"
+      - "/auth/**"
+      - "/login"
+      - "/stacks"
+      - "/stacks/**"
+      - "/containers"
+      - "/images"
+      - "/volumes"
+      - "/settings"
+      - "/swagger-ui.html"
+      - "/swagger-ui/**"
+    users:
+      - username: ${STACKER_USER:admin}
+        password: ${STACKER_PASSWORD:admin}
+        authorities:
+          - read
+          - write
+          - control
+
+stacker:
+  data-dir: ${STACKER_DATA_DIR:./data}
+  refresh-ms: 5000
+  image-check-ms: 300000
+  docker:
+    command: ${STACKER_DOCKER_COMMAND:docker}
+    timeout-seconds: 600
+
+logging:
+  level:
+    org.randomcodemonkey.stacker: INFO
