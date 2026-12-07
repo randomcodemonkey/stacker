@@ -64,6 +64,15 @@ host architecture.
 STACKER_PASSWORD=change-me docker compose up -d
 ```
 
+Tagging a commit `v1.2.3` and pushing it publishes the image for amd64 and
+arm64 as `ghcr.io/randomcodemonkey/stacker:1.2.3` (and `:latest`); every other
+push just builds the frontend and runs the tests. To run the published image:
+
+```sh
+STACKER_IMAGE=ghcr.io/randomcodemonkey/stacker:latest \
+STACKER_PASSWORD=change-me docker compose up -d
+```
+
 `docker-compose.yml` runs stacker on `0.0.0.0:4400`, mounts the host docker
 socket and keeps `/data` on the named `stacker-data` volume. The container ships
 the docker CLI and compose plugin, so it drives the host daemon through that
@@ -146,3 +155,7 @@ REST endpoints mirror the UI: `/api/snapshot`, `/api/events`, `/api/version`,
 Single-user tool: any authenticated session or API token has full control of
 the docker host. Bind the service to localhost or put it behind an
 authenticating reverse proxy; treat tokens like root credentials.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
