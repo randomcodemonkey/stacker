@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ansiLines } from '../ansi';
 import { api, errorMessage, formatEnv, parseEnv } from '../api';
 import { useLive, useLogStream } from '../live';
 import type { StackDetail } from '../types';
@@ -51,6 +52,7 @@ export function StackDetailPage() {
         }`
       : null;
   const { lines, status } = useLogStream(logUrl);
+  const rendered = useMemo(() => ansiLines(lines), [lines]);
 
   useEffect(() => {
     const element = logsRef.current;
@@ -310,7 +312,28 @@ export function StackDetailPage() {
                     element.scrollHeight - element.scrollTop - element.clientHeight < 24;
                 }}
               >
-                {lines.length === 0 ? 'Waiting for log output...' : lines.join('\n')}
+                {lines.length === 0
+                  ? 'Waiting for log output...'
+                  : rendered.map((line, lineIndex) => (
+                      <div key={lineIndex}>
+                        {line.length === 0
+                          ? '\n'
+                          : line.map((span, spanIndex) => (
+                              <span
+                                key={spanIndex}
+                                style={{
+                                  color: span.color,
+                                  fontWeight: span.bold ? 600 : undefined,
+                                  fontStyle: span.italic ? 'italic' : undefined,
+                                  textDecoration: span.underline ? 'underline' : undefined,
+                                  opacity: span.dim ? 0.7 : undefined,
+                                }}
+                              >
+                                {span.text}
+                              </span>
+                            ))}
+                      </div>
+                    ))}
               </pre>
             </div>
           </div>

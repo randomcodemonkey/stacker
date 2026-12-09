@@ -28,8 +28,8 @@ public class LogStreamer {
   public SseEmitter stackLogs(String name, String service) {
     stacks.prepare(name);
     List<String> args =
-        stacks.composeArgs(
-            name, "logs", "-f", "--tail", String.valueOf(TAIL_LINES), "--no-color");
+        // Colours and progress sequences are kept: the UI renders them.
+        stacks.composeArgs(name, "logs", "-f", "--tail", String.valueOf(TAIL_LINES));
     if (service != null && !service.isBlank()) {
       args.add(service.strip());
     }
