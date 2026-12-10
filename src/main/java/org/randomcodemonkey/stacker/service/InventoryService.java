@@ -179,8 +179,18 @@ public class InventoryService {
     boolean yamlModified = deployed && !digest.equals(stack.deployedDigest());
     List<String> imageRefs =
         stacks.services(stack).stream().map(StackService.ServiceSpec::image).distinct().toList();
+    Map<String, String> imageByService = new HashMap<>();
+    for (StackService.ServiceSpec service : stacks.services(stack)) {
+      imageByService.put(service.name(), service.image());
+    }
     boolean newImage =
-        deployed && imageRefs.stream().anyMatch(imageChecker::updateAvailable);
+        deployed
+            && (imageRefs.stream().anyMatch(imageChecker::updateAvailable)
+                || containers.stream()
+                    .anyMatch(
+                        container ->
+                            imageChecker.stale(
+                                imageByService.get(container.service()), container.imageId())));
     long running = containers.stream().filter(container -> "running".equals(container.state())).count();
 
     String status;
@@ -243,6 +253,7 @@ public class InventoryService {
               id,
               text(row.get("Names")),
               text(row.get("Image")),
+              labels.get("com.docker.compose.image"),
               text(row.get("State")),
               text(row.get("Status")),
               text(row.get("CreatedAt")),

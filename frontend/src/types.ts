@@ -10,6 +10,7 @@ export interface ContainerInfo {
   id: string;
   name: string;
   image: string;
+  imageId: string | null;
   state: string;
   status: string;
   createdAt: string;

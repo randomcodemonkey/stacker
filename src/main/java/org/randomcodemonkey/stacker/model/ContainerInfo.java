@@ -5,6 +5,7 @@ public record ContainerInfo(
     String id,
     String name,
     String image,
+    String imageId,
     String state,
     String status,
     String createdAt,

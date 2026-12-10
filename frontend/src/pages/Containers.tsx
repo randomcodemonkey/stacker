@@ -212,6 +212,12 @@ export function ContainersPage() {
               <span className="detail-key">Image</span>
               <span className="detail-val mono">{details.image}</span>
             </div>
+            {details.imageId && (
+              <div className="detail-row">
+                <span className="detail-key">Image id</span>
+                <span className="detail-val mono faint">{details.imageId.replace('sha256:', '')}</span>
+              </div>
+            )}
             <div className="detail-row">
               <span className="detail-key">State</span>
               <span className="detail-val">
