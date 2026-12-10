@@ -233,12 +233,19 @@ export function StacksPage() {
     }
   };
 
+  const modified = stacks.filter((stack) => stack.yamlModified).length;
+  const outdated = stacks.filter((stack) => stack.newImageAvailable).length;
+
   return (
     <div className="stack-lg">
       <div className="header-row">
         <span className="muted">
           {stacks.length} compose project{stacks.length === 1 ? '' : 's'}
         </span>
+        {modified > 0 && <span className="badge warning">{modified} modified</span>}
+        {outdated > 0 && (
+          <span className="badge info">{outdated} new image available</span>
+        )}
         <div className="header-actions">
           <button className="btn btn-primary" onClick={() => setCreating(true)}>
             <i className="fa-solid fa-plus" aria-hidden="true" /> New stack
