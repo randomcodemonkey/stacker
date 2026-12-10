@@ -11,7 +11,7 @@
 
     <groupId>org.randomcodemonkey</groupId>
     <artifactId>stacker</artifactId>
-    <version>0.1.1-SNAPSHOT</version>
+    <version>0.1.2-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>stacker</name>
     <description>Docker compose stack manager</description>
