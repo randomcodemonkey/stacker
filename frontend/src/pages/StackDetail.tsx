@@ -22,6 +22,7 @@ export function StackDetailPage() {
   const [logOn, setLogOn] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [pending, setPending] = useState<'restart' | 'stop' | null>(null);
   const [saving, setSaving] = useState(false);
   const logsRef = useRef<HTMLPreElement>(null);
   // Follow the tail only while the box is scrolled to the bottom: a reader who
@@ -71,6 +72,7 @@ export function StackDetailPage() {
       toast(errorMessage(e), 'danger');
     } finally {
       setBusy(null);
+      setPending(null);
     }
   };
 
@@ -178,14 +180,14 @@ export function StackDetailPage() {
               <button
                 className="btn"
                 disabled={busy !== null || !detail.deployedAt}
-                onClick={() => act('restart')}
+                onClick={() => setPending('restart')}
               >
                 <i className="fa-solid fa-rotate-right" aria-hidden="true" /> Restart
               </button>
               <button
                 className="btn"
                 disabled={busy !== null || (view?.running ?? 0) === 0}
-                onClick={() => act('stop')}
+                onClick={() => setPending('stop')}
               >
                 <i className="fa-solid fa-stop" aria-hidden="true" /> Stop
               </button>
@@ -390,11 +392,26 @@ export function StackDetailPage() {
         open={confirmRemove}
         title={`Remove stack ${name}`}
         busy={busy === 'remove'}
+        checkbox={`I understand the ${name} stack definition will be deleted`}
         onConfirm={remove}
         onClose={() => setConfirmRemove(false)}
       >
         This runs <code>docker compose down</code> and deletes the stack definition. Named volumes are
         kept.
+      </Confirm>
+
+      <Confirm
+        open={pending !== null}
+        title={`${pending === 'stop' ? 'Stop' : 'Restart'} stack ${name}`}
+        confirmLabel={pending === 'stop' ? 'Stop' : 'Restart'}
+        dangerous={false}
+        busy={busy === pending}
+        onConfirm={() => pending !== null && act(pending)}
+        onClose={() => setPending(null)}
+      >
+        {pending === 'stop'
+          ? 'Stops every container of the stack. Containers and volumes are kept.'
+          : 'Restarts every container of the stack in place. Nothing is rebuilt and no image is pulled.'}
       </Confirm>
     </div>
   );

@@ -203,6 +203,7 @@ export function StacksPage() {
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ name: string; action: 'restart' | 'stop' } | null>(null);
   const [removeBusy, setRemoveBusy] = useState(false);
 
   const act = async (name: string, action: 'up' | 'restart' | 'stop') => {
@@ -214,6 +215,15 @@ export function StacksPage() {
       toast(errorMessage(e), 'danger');
     } finally {
       setBusy(null);
+      setPending(null);
+    }
+  };
+
+  const request = (name: string, action: 'up' | 'restart' | 'stop') => {
+    if (action === 'up') {
+      void act(name, action);
+    } else {
+      setPending({ name, action });
     }
   };
 
@@ -276,7 +286,7 @@ export function StacksPage() {
               key={stack.name}
               stack={stack}
               busy={busy === stack.name}
-              onAction={act}
+              onAction={request}
               onRemove={setRemoving}
             />
           ))}
@@ -289,11 +299,26 @@ export function StacksPage() {
         open={removing !== null}
         title={`Remove stack ${removing ?? ''}`}
         busy={removeBusy}
+        checkbox={`I understand the ${removing ?? ''} stack definition will be deleted`}
         onConfirm={remove}
         onClose={() => setRemoving(null)}
       >
         This runs <code>docker compose down</code> and deletes the stack definition. Named volumes are
         kept. Environment variables are not affected.
+      </Confirm>
+
+      <Confirm
+        open={pending !== null}
+        title={`${pending?.action === 'stop' ? 'Stop' : 'Restart'} stack ${pending?.name ?? ''}`}
+        confirmLabel={pending?.action === 'stop' ? 'Stop' : 'Restart'}
+        dangerous={false}
+        busy={busy !== null}
+        onConfirm={() => pending !== null && act(pending.name, pending.action)}
+        onClose={() => setPending(null)}
+      >
+        {pending?.action === 'stop'
+          ? 'Stops every container of the stack. Containers and volumes are kept.'
+          : 'Restarts every container of the stack in place. Nothing is rebuilt and no image is pulled.'}
       </Confirm>
     </div>
   );
